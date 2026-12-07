@@ -1,63 +1,111 @@
-# 🍀 Alfa Romeo VIN Decoder
+<div align="center">
 
-A high-performance, premium web application designed to decode modern Alfa Romeo Vehicle Identification Numbers (VIN). It provides detailed equipment reports, factory options, and original MSRP summaries by parsing official window sticker data.
+<img src="public/favicon.svg" width="88" height="88" alt="alfaVIN logo" />
 
-![License](https://img.shields.io/badge/license-MIT-red.svg)
-![Node.js](https://img.shields.io/badge/node.js-%3E%3D18.0.0-green.svg)
+# alfaVIN
 
-## 🚀 Features
+**Alfa Romeo VIN decoder: type a VIN and get the car's full factory build sheet.**
 
-- **Deep VIN Decoding**: Fetches and parses official FCA window stickers.
-- **Detailed Specs**: Extracts Engine, Transmission, Exterior/Interior Colors, and Assembly Point.
-- **Equipment List**: Categorized standard and optional features (Safety, Interior, Exterior, etc.).
-- **Smart Caching**: In-memory caching system to handle high traffic and reduce API dependency.
-- **Modern UI**: Dark-mode glassmorphism design with responsive support for mobile and desktop.
-- **Monetization Ready**: Integrated ad slots (Top, Bottom, and Sticky Sidebars).
-- **SEO Optimized**: Pre-configured meta tags, `robots.txt`, and dynamic `sitemap.xml`.
+Engine, transmission, colours, assembly plant, packages, options and original MSRP, read from the official window sticker.
 
-## 🛠️ Tech Stack
+[![Live demo](https://img.shields.io/badge/live%20demo-try%20it-c8102e?style=for-the-badge)](https://gtsulaia09.github.io/alfaVIN/)
 
-- **Backend**: Node.js, Express.js, Axios
-- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism), JavaScript (ES6+)
-- **Parsing**: `pdf-parse` for official PDF data extraction
-- **Layout**: CSS Grid & Flexbox with separate hardware-accelerated responsive logic
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-f7df1e?logo=javascript&logoColor=black)
+![Hono](https://img.shields.io/badge/Hono-API-e36002?logo=hono&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)
+![PDF.js](https://img.shields.io/badge/PDF.js-parsing-1a1a1a)
 
-## 📦 Installation & Setup
+[Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Project layout](#-project-layout)
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/yourusername/alfaVIN.git
-   cd alfaVIN
-   ```
+</div>
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+---
 
-3. **Start the server**:
-   ```bash
-   npm start
-   ```
-   The app will be available at `http://localhost:3000`.
+## ✨ Features
 
-## 📂 Project Structure
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔍 Decode
+- **Modern US-market Alfa Romeo VINs** (Giulia, Stelvio, Tonale)
+- **Vehicle specs:** model year, model and trim, engine, transmission
+- **Build details:** exterior and interior colours, upholstery, assembly plant, engine and gearbox origin
+- **Pricing:** base price, every package and option with its price, destination charge, total MSRP
+
+</td>
+<td width="50%" valign="top">
+
+### 🧾 Report
+- Equipment grouped by category: performance, safety, interior, exterior
+- Warranty terms as printed on the sticker
+- Dark, glassy interface that works on phones and desktops
+- SEO-ready: meta tags, `robots.txt`, `sitemap.xml`, privacy and terms pages
+
+</td>
+</tr>
+</table>
+
+---
+
+## ⚙️ How it works
 
 ```text
-├── public/              # Frontend static files
-│   ├── favicon.svg      # Branded SVG logo
-│   ├── index.html       # Single-page application template
-│   ├── styles.css       # Core design system
-│   └── responsive.css   # Mobile-specific overrides
-├── server.js            # Express server & Caching logic
-├── pdfParser.js         # PDF data extraction logic
-└── package.json         # Project metadata & dependencies
+ Browser ──► GET /api/vin/:vin ──► Cloudflare Worker (Hono)
+                                     │
+                                     ├─► downloads the official window-sticker PDF
+                                     ├─► extracts the text with PDF.js
+                                     ├─► parses specs, packages, options and prices
+                                     └─► returns JSON (cached for 24 h)
 ```
 
-## ⚖️ Legal Disclaimer
+The **GitHub Pages demo** is static, so it cannot fetch the sticker PDF from another site. It shows one clearly labelled sample report for any VIN instead (`public/demo.js`). Live decoding runs on the Worker.
 
-This project is an independent 3rd-party utility and is **not affiliated with, authorized, or endorsed by Stellantis N.V. or Alfa Romeo**. Brand names and trademarks are the property of their respective owners. Data is provided "as is" for informational purposes.
+---
 
-## 📄 License
+## 🚀 Quick start
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+> **Requires** Node.js 18+ and a free Cloudflare account (only for deploying).
+
+```bash
+git clone https://github.com/gtsulaia09/alfaVIN.git
+cd alfaVIN
+npm install
+npm run dev        # wrangler dev → http://localhost:8787
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the Worker and the site locally |
+| `npm run deploy` | Deploy to Cloudflare Workers |
+
+Every push to `main` also republishes the static demo through `.github/workflows/pages.yml`.
+
+---
+
+## 🗂 Project layout
+
+```text
+alfaVIN/
+├── src/
+│   ├── index.js         Hono Worker: /api/vin/:vin and static files
+│   └── pdfParser.js     Window-sticker text → structured report
+├── public/
+│   ├── index.html       Single-page app
+│   ├── app.js           Search, rendering and report UI
+│   ├── demo.js          Sample report for the static Pages demo
+│   ├── styles.css       Design system
+│   └── responsive.css   Mobile layout
+└── wrangler.toml        Cloudflare Worker config
+```
+
+---
+
+## ⚖️ Disclaimer
+
+alfaVIN is an independent tool. It is **not affiliated with, authorized or endorsed by Stellantis N.V. or Alfa Romeo**. Brand names and trademarks belong to their owners. Data is provided as is, for information only.
+
+<div align="center">
+<br/>
+<sub>Made for Alfisti 🍀</sub>
+</div>
